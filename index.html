@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Visualizer Tree</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <style>
+    #canvas {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+    }
+    #canvas2 {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+    body {
+        background: #313131;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100dvh;
+        margin: 0;
+        gap: 1rem;
+    }
+    </style>
+</head>
+<body>
+    <canvas id="canvas2" width="800" height="400"></canvas>
+    <canvas id="canvas" width="800" height="400"></canvas>
+    <canvas id="canvas3" width="100" height="100"></canvas>
+    <input style="z-index: 100;" type="file" id="file" accept="audio/*">
+    <audio style="z-index: 100;" id="audio" controls></audio>
+
+
+
+
+    <script> // Visualizer Functions
+        const file = document.getElementById("file"); // file uploader
+        var col = "#ffffff"
+        const audio = document.getElementById("audio"); // you play audio through this
+        const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
+        const canvas3 = document.getElementById("canvas3"); // the tag we draw our visualizer to
+        const canvas2 = document.getElementById("canvas2"); // the tag we draw our visualizer to
+        const ctx2 = canvas2.getContext("2d"); // allows us to draw to the canvas
+        const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+        const ctx3 = canvas3.getContext("2d"); // allows us to draw to the canvas
+        let audioCtx; // lets us interact with the browser's audio
+        let analyzer; // the audio analyzer!
+        let data; // frequency data
+        const onda = new Uint8Array(256)
+        file.onchange = () => { // makes the function run whenever you upload a file
+            if (!file.files.length) return; // only run if a file was selected
+
+            audio.src = URL.createObjectURL(file.files[0]); // turn your audio into usable data for your script
+        };
+        audio.onplay = () => { // upon playing the song
+            if (!audioCtx) { // make sure everything is only initialized once
+                audioCtx = new AudioContext(); // if the browser-audio connection doesn't exist, create it!
+                const source = audioCtx.createMediaElementSource(audio); // audio source
+                analyzer = audioCtx.createAnalyser();
+
+                source.connect(analyzer); // connect analyzer to the audio 
+                analyzer.connect(audioCtx.destination); // send to your speakers
+
+                analyzer.fftSize = 256; // scary fast fourier transform, the math that lets this happen
+                analyzer.smoothingTimeConstant = 0.75;
+
+                data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
+                draw();
+            }
+            audioCtx.resume();
+        };
+    function draw() { // define a function called 'draw'
+        analyzer.getByteFrequencyData(data);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
+
+        const barWidth = canvas.width / data.length; // define a bar width
+        ctx.fillStyle = col
+        for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
+            const height = data[i]/1.2 - 50;
+            ctx.fillRect(
+                i * barWidth,
+                canvas.height - height,
+                barWidth + 0.7,
+                height
+            ); // create one bar!
+        }
+
+        ctx2.clearRect(0, 0, canvas2.width, canvas2.height); // clear any other rectangles
+
+        ctx2.fillStyle = col
+        for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
+            const height = -(data[-i+127]/1.2 + 50);
+            ctx2.fillRect(
+                i * barWidth,
+                canvas2.height - height- 500,
+                barWidth + 0.7,
+                height
+            ); // create one bar!
+        }
+        drawWave();
+        requestAnimationFrame(draw);
+    };
+    function drawWave() {
+            analyzer.getByteTimeDomainData(onda);
+            ctx.save()
+            ctx.beginPath()
+            for (let i = 0; i < onda.length; i++) {
+                const angle = (-90 + 270 * i / (onda.length - 1)) * Math.PI / 180; 
+                const radio = 55 + (onda[i] - 128) / 128 * 18; // This two only are for the circle I made
+                const x = 3.3*i;
+                const y = 30 + 120 + radio
+
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = col
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+        };
+    </script>
+</body>
+</html>
