@@ -20,7 +20,8 @@
     }
     body {
         font-family: Comic Relief;
-        
+        -webkit-text-stroke: 4px white;
+        color:black;
         background: rgb(125,125,125);
         display: flex;
         flex-direction: column;
@@ -36,8 +37,18 @@
         left: 0;
         margin-left: 10px;
         margin-bottom: 10px;
+        visibility: hidden;
+    }
+    .audiostuff {
+        position: fixed;
+        top: 0;
+        left: 0;
+        margin-left: 10px;
+        margin-top: 10px;
     }
     .options {
+        color: black;
+        -webkit-text-stroke: 0px white;
         position: fixed;
         bottom: 0;
         right: 0;
@@ -46,12 +57,11 @@
     }
     .subsettings {
         font-family: Comic Relief;
-        font-weight: bold;
-        -webkit-text-stroke: 6px white;
+        -webkit-text-stroke: 4px white;
         paint-order: stroke fill;
         display: flex;
         flex-direction: row;
-        margin-bottom: 10px;
+        margin-bottom: 2px;
         gap: 5px;
         align-items: center;
     }
@@ -61,15 +71,23 @@
     <canvas id="canvas2" width="800" height="400"></canvas>
     <canvas id="canvas" width="800" height="400"></canvas>
     <canvas id="canvas3" width="100" height="100"></canvas>
-    <div class="settings">
-        <p class="subsettings">Audio</p>
+    
+    <div>
+        <img style="grid-column: 1; grid-row: 1;" src="assets/bg.png">
+    </div>
+
+    <div class="audiostuff" id="audiostuff">
         <div class="subsettings">
             <audio style="z-index: 100;" id="audio" controls></audio>
-            <input style="z-index: 100; font: inherit;" type="file" id="file" accept="audio/*">
+            <input style="z-index: 100; font: inherit; " type="file" id="file" accept="audio/*">
         </div>
+    </div>
+    
+
+    <div class="settings" id="settings">
         <p class="subsettings">Visualizers</p>
         <div class="subsettings">
-            <button style="z-index: 100; font: inherit;" onclick="rainbowchange()">Toggle Rainbow</button>
+            <button style="z-index: 100; font: inherit; background-color: white;" onclick="rainbowchange()">Toggle Rainbow</button>
             <p>R:</p>
             <input style="z-index: 100;" type="range" id="R" min="0" max="255" value="255" step="1">
             <p>G:</p>
@@ -97,16 +115,42 @@
         </div>
         <p class="subsettings">Visibility</p>
         <div class="subsettings">
-            <button style="z-index: 100; font: inherit;" onclick="hideuv()">Hide Upper Visualizer</button>
-            <button style="z-index: 100; font: inherit;" onclick="hidelv()">Hide Lower Visualizer</button>
-            <button style="z-index: 100; font: inherit;" onclick="hidew()">Hide Waveform</button>
+            <button style="z-index: 100; font: inherit; background-color: white;" onclick="hideuv()">Hide Upper Visualizer</button>
+            <button style="z-index: 100; font: inherit; background-color: white;" onclick="hidelv()">Hide Lower Visualizer</button>
+            <button style="z-index: 100; font: inherit; background-color: white;" onclick="hidew()">Hide Waveform</button>
         </div>
     </div>
 
+
     <div class="options">
-        <button style="z-index: 100; font: inherit;" >Edit</button>
+        <button style="z-index: 100;" onclick="share()">Share</button>
+        <button style="z-index: 100;" onclick="load()">Load</button>
+        <button style="z-index: 100;" onclick="openaudio()">Audio</button>
+        <button style="z-index: 100;" onclick="opensettings()">Edit</button>
     </div>
 
+
+    <script>
+        var shownsettings = true
+        const settings = document.getElementById("settings");
+        const audiostuff = document.getElementById("audiostuff");
+        function opensettings() {
+            if (shownsettings === false) {
+                shownsettings = true;
+                settings.style.visibility = "hidden"
+            } else {
+                shownsettings = false;
+                settings.style.visibility = "visible"
+            };
+        }
+        function openaudio() {
+            if (audiostuff.style.visibility === "hidden") {
+                audiostuff.style.visibility = "visible"
+            } else {
+                audiostuff.style.visibility = "hidden"
+            };
+        }
+    </script>
 
 
     <script>
