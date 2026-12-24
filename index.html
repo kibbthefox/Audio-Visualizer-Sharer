@@ -5,6 +5,7 @@
     <title>Visualizer Tree</title>
     <link rel="icon" type="image/png" href="assets/favicon.png">
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&display=swap');
     #canvas {
         position: fixed;
         bottom: 0;
@@ -18,7 +19,9 @@
         width: 100%;
     }
     body {
-        background: #313131;
+        font-family: Comic Relief;
+        
+        background: rgb(125,125,125);
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -27,21 +30,111 @@
         margin: 0;
         gap: 1rem;
     }
+    .settings {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        margin-left: 10px;
+        margin-bottom: 10px;
+    }
+    .options {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        margin-right: 10px;
+        margin-bottom: 10px;
+    }
+    .subsettings {
+        font-family: Comic Relief;
+        font-weight: bold;
+        -webkit-text-stroke: 6px white;
+        paint-order: stroke fill;
+        display: flex;
+        flex-direction: row;
+        margin-bottom: 10px;
+        gap: 5px;
+        align-items: center;
+    }
     </style>
 </head>
 <body>
     <canvas id="canvas2" width="800" height="400"></canvas>
     <canvas id="canvas" width="800" height="400"></canvas>
     <canvas id="canvas3" width="100" height="100"></canvas>
-    <input style="z-index: 100;" type="file" id="file" accept="audio/*">
-    <audio style="z-index: 100;" id="audio" controls></audio>
+    <div class="settings">
+        <p class="subsettings">Audio</p>
+        <div class="subsettings">
+            <audio style="z-index: 100;" id="audio" controls></audio>
+            <input style="z-index: 100; font: inherit;" type="file" id="file" accept="audio/*">
+        </div>
+        <p class="subsettings">Visualizer Colors</p>
+        <div class="subsettings">
+            <button style="z-index: 100; font: inherit;">Toggle Rainbow</button>
+            <p>R:</p>
+            <input style="z-index: 100;" type="range" id="R" min="0" max="255" value="255" step="1">
+            <p>G:</p>
+            <input style="z-index: 100;" type="range" id="G" min="0" max="255" value="255" step="1">
+            <p>B:</p>
+            <input style="z-index: 100;" type="range" id="B" min="0" max="255" value="255" step="1">
+        </div>
+        <p class="subsettings">Background Colors</p>
+        <div class="subsettings">
+            <p>R:</p>
+            <input style="z-index: 100;" type="range" id="R2" min="0" max="255" value="125" step="1">
+            <p>G:</p>
+            <input style="z-index: 100;" type="range" id="G2" min="0" max="255" value="125" step="1">
+            <p>B:</p>
+            <input style="z-index: 100;" type="range" id="B2" min="0" max="255" value="125" step="1">
+        </div>
+        <div class="subsettings">
+            <button style="z-index: 100; font: inherit;">hi</button>
+        </div>
+    </div>
+
+    <div class="options">
+        <button style="z-index: 100; font: inherit;">Hide Edit</button>
+    </div>
 
 
+
+    <script>
+        // visualizer colors
+        var col = "rgb(255, 255, 255)"
+        var rainbowtoggle = false
+        const R = document.getElementById("R")
+        const G = document.getElementById("G")
+        const B = document.getElementById("B")
+        R.addEventListener('input', (event) => {
+            col= "rgb("+R.value+", "+G.value+", "+B.value+")"
+        });
+        G.addEventListener('input', (event) => {
+            col= "rgb("+R.value+", "+G.value+", "+B.value+")"
+        });
+        B.addEventListener('input', (event) => {
+            col= "rgb("+R.value+", "+G.value+", "+B.value+")"
+        });
+
+        // bg colors
+        const R2 = document.getElementById("R2")
+        const G2 = document.getElementById("G2")
+        const B2 = document.getElementById("B2")
+        R2.addEventListener('input', (event) => {
+            document.body.style.background = "rgb("+R2.value+", "+G2.value+", "+B2.value+")"
+        });
+        G2.addEventListener('input', (event) => {
+            document.body.style.background = "rgb("+R2.value+", "+G2.value+", "+B2.value+")"
+        });
+        B2.addEventListener('input', (event) => {
+            document.body.style.background = "rgb("+R2.value+", "+G2.value+", "+B2.value+")"
+        });
+
+        // waveform colors
+        var col2 = "rgb(255, 255, 255)"
+    </script>
 
 
     <script> // Visualizer Functions
         const file = document.getElementById("file"); // file uploader
-        var col = "#ffffff"
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
         const canvas3 = document.getElementById("canvas3"); // the tag we draw our visualizer to
@@ -81,8 +174,8 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
 
         const barWidth = canvas.width / data.length; // define a bar width
-        ctx.fillStyle = col
         for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
+            ctx.fillStyle = col;
             const height = data[i]/1.2 - 50;
             ctx.fillRect(
                 i * barWidth,
@@ -94,8 +187,8 @@
 
         ctx2.clearRect(0, 0, canvas2.width, canvas2.height); // clear any other rectangles
 
-        ctx2.fillStyle = col
         for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
+            ctx2.fillStyle = col;
             const height = -(data[-i+127]/1.2 + 50);
             ctx2.fillRect(
                 i * barWidth,
@@ -120,7 +213,7 @@
                 if (i === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
             }
-            ctx.strokeStyle = col
+            ctx.strokeStyle = col2;
             ctx.lineWidth = 2;
             ctx.stroke();
             ctx.restore();
