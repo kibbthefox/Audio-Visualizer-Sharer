@@ -72,8 +72,8 @@
     <canvas id="canvas" width="800" height="400"></canvas>
     <canvas id="canvas3" width="100" height="100"></canvas>
     
-    <div>
-        <img style="grid-column: 1; grid-row: 1;" src="assets/bg.png">
+    <div id="savingarea">
+        <img id="box" style="grid-column: 1; grid-row: 1;" src="assets/bg.png">
     </div>
 
     <div class="audiostuff" id="audiostuff">
@@ -123,7 +123,7 @@
 
 
     <div class="options">
-        <button style="z-index: 100;" onclick="share()">Share</button>
+        <button style="z-index: 100;" id="share">Share</button>
         <button style="z-index: 100;" onclick="load()">Load</button>
         <button style="z-index: 100;" onclick="openaudio()">Audio</button>
         <button style="z-index: 100;" onclick="opensettings()">Edit</button>
@@ -136,25 +136,30 @@
 
 
     <script>
-        var shownsettings = true
         const settings = document.getElementById("settings");
         const audiostuff = document.getElementById("audiostuff");
+        const savingarea = document.getElementById("savingarea");
         function opensettings() {
-            if (shownsettings === false) {
-                shownsettings = true;
+            if (settings.style.visibility === "visible") {
                 settings.style.visibility = "hidden"
             } else {
-                shownsettings = false;
                 settings.style.visibility = "visible"
             };
-        }
+        };
         function openaudio() {
             if (audiostuff.style.visibility === "hidden") {
                 audiostuff.style.visibility = "visible"
             } else {
                 audiostuff.style.visibility = "hidden"
             };
-        }
+        };
+        function load() {
+            if (savingarea.style.visibility === "visible") {
+                savingarea.style.visibility = "hidden"
+            } else {
+                savingarea.style.visibility = "visible"
+            };
+        };
     </script>
 
 

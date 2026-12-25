@@ -1,24 +1,23 @@
 const firebaseConfig = {
-  apiKey: "AIzaSyCY_T1d9R8AsjA1LkGb8tuTddqqg-G0eM8",
-  authDomain: "christmastree-9347b.firebaseapp.com",
-  databaseURL: "https://christmastree-9347b-default-rtdb.firebaseio.com",
-  projectId: "christmastree-9347b",
-  storageBucket: "christmastree-9347b.firebasestorage.app",
-  messagingSenderId: "492337370514",
-  appId: "1:492337370514:web:3a61c5adce779408b7dd4b"
+  apiKey: "AIzaSyAWhGfuX9EDqrosxoZeuuoO2YprdQwX9J4",
+  authDomain: "visualizersharer.firebaseapp.com",
+  databaseURL: "https://visualizersharer-default-rtdb.firebaseio.com",
+  projectId: "visualizersharer",
+  storageBucket: "visualizersharer.firebasestorage.app",
+  messagingSenderId: "953930738412",
+  appId: "1:953930738412:web:9f0142cce44baa1c2d13c9"
 };
 firebase.initializeApp(firebaseConfig);
 const notebook = firebase.database().ref("gifts");
  
  
-const tree = document.getElementById("tree");
-const count = document.getElementById("count");
-const hint = document.getElementById("hint");
+const tree = document.getElementById("box"); // area to place song
+const hint = document.getElementById("hint"); // tells you click to place the song
 const hangButton = document.getElementById("hangButton");
-const cancelButton = document.getElementById("cancelButton");
+const cancelButton = document.getElementById("cancelButton"); // cancels placing song
  
-const writeBox = document.getElementById("writeBox");
-const form = document.getElementById("form");
+const writeBox = document.getElementById("writeBox"); // DELETE
+const form = document.getElementById("form"); // DELETE
 const nameInput = document.getElementById("nameInput");
 const messageInput = document.getElementById("messageInput");
 const formCancel = document.getElementById("formCancel");
@@ -32,7 +31,6 @@ const closeButton = document.getElementById("closeButton");
  
 let tapX = 0;
 let tapY = 0;
-let giftCount = 0;
 let placing = false;
  
  
@@ -43,7 +41,7 @@ function showGift(gift) {
     image.style.left = gift.x + "%";
     image.style.top = gift.y + "%";
  
-    image.addEventListener("click", function () {
+    image.addEventListener("click", function () { // ADD CODE HERE TO LOAD THE GIFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         readGift.src = gift.picture;
         readMessage.textContent = gift.message;
         readName.textContent = "from " + gift.name;
@@ -51,9 +49,6 @@ function showGift(gift) {
     });
  
     tree.appendChild(image);
- 
-    giftCount = giftCount + 1;
-    count.textContent = "gifts: " + giftCount;
 }
  
  
@@ -62,7 +57,7 @@ notebook.on("child_added", function (snapshot) {
 });
  
  
-hangButton.addEventListener("click", function () {
+hangButton.addEventListener("click", function () {    // Start placing --------------
     placing = true;
     tree.classList.add("placing");
     hint.hidden = false;
@@ -70,7 +65,7 @@ hangButton.addEventListener("click", function () {
     cancelButton.hidden = false;
 });
  
-function stopPlacing() {
+function stopPlacing() {     // stop placing --------------
     placing = false;
     tree.classList.remove("placing");
     hint.hidden = true;
@@ -107,13 +102,4 @@ form.addEventListener("submit", function (event) {
  
     messageInput.value = "";
     writeBox.close();
-});
- 
- 
-formCancel.addEventListener("click", function () {
-    writeBox.close();
-});
- 
-closeButton.addEventListener("click", function () {
-    readBox.close();
 });
