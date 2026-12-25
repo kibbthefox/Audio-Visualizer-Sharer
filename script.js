@@ -13,24 +13,25 @@ const notebook = firebase.database().ref("gifts");
  
 const tree = document.getElementById("box"); // area to place song
 const hint = document.getElementById("hint"); // tells you click to place the song
-const hangButton = document.getElementById("hangButton");
+const hangButton = document.getElementById("hangButton"); //button to start to place a song
 const cancelButton = document.getElementById("cancelButton"); // cancels placing song
  
 const writeBox = document.getElementById("writeBox"); // DELETE
 const form = document.getElementById("form"); // DELETE
-const nameInput = document.getElementById("nameInput");
-const messageInput = document.getElementById("messageInput");
-const formCancel = document.getElementById("formCancel");
+const nameInput = document.getElementById("nameInput"); // DELETE
+const messageInput = document.getElementById("messageInput"); // DELETE
+const formCancel = document.getElementById("formCancel"); // DELETE
  
-const readBox = document.getElementById("readBox");
-const readGift = document.getElementById("readGift");
-const readMessage = document.getElementById("readMessage");
-const readName = document.getElementById("readName");
-const closeButton = document.getElementById("closeButton");
+const readBox = document.getElementById("readBox"); // Dialog of the text put in
+const readGift = document.getElementById("readGift"); // Pulls gift stuff
+const readMessage = document.getElementById("readMessage"); // Pulls message
+const readName = document.getElementById("readName"); // Pulls name
+const closeButton = document.getElementById("closeButton"); // pills name
  
  
-let tapX = 0;
-let tapY = 0;
+let R = 0;
+let G = 0;
+let B = 0;
 let placing = false;
  
  
@@ -80,7 +81,7 @@ tree.addEventListener("click", function (event) {
     if (!placing) return;
  
     const box = tree.getBoundingClientRect();
-    tapX = Math.round((event.clientX - box.left) / box.width * 100);
+    R = Math.round((event.clientX - box.left) / box.width * 100);
     tapY = Math.round((event.clientY - box.top) / box.height * 100);
  
     stopPlacing();
@@ -96,8 +97,9 @@ form.addEventListener("submit", function (event) {
         name: nameInput.value.trim(),
         message: messageInput.value.trim(),
         picture: picture,
-        x: tapX,
-        y: tapY
+        R: R,
+        G: G,
+        B: B,
     });
  
     messageInput.value = "";
