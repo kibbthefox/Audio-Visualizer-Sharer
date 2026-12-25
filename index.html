@@ -21,6 +21,7 @@
     body {
         font-family: Comic Relief;
         -webkit-text-stroke: 4px white;
+        paint-order: stroke fill;
         color:black;
         background: rgb(125,125,125);
         display: flex;
@@ -48,7 +49,8 @@
     }
     .options {
         color: black;
-        -webkit-text-stroke: 0px white;
+        -webkit-text-stroke: 4px white;
+        paint-order: stroke fill;
         position: fixed;
         bottom: 0;
         right: 0;
@@ -65,6 +67,32 @@
         gap: 5px;
         align-items: center;
     }
+    #savingarea {
+        position: relative;
+        width: fit-content;
+        margin: 16px auto;
+        display: grid;
+    }
+    #savingareaImage {
+        display: block;
+        width: 300px;
+        max-width: 80vw;
+        height: auto;
+    }
+    #savingarea.placing {
+        outline: 3px dashed gold;
+    }
+    .gift {
+        position: absolute;
+        width: 15%;
+        transform: translate(-50%, -50%);
+    }
+    .gift:hover {
+        transform: translate(-50%, -50%) scale(1.2);
+    }
+    #tree.placing .gift {
+        pointer-events: none;
+    }
     </style>
 </head>
 <body>
@@ -73,8 +101,11 @@
     <canvas id="canvas3" width="100" height="100"></canvas>
     
     <div id="savingarea">
-        <img id="box" style="grid-column: 1; grid-row: 1;" src="assets/bg.png">
+        <img style="z-index: 100; grid-column: 1; grid-row: 1;" src="assets/bg.png">
     </div>
+
+    <p id="hint"  hidden>click the box to share your preset!</p>
+
 
     <div class="audiostuff" id="audiostuff">
         <div class="subsettings">
@@ -123,8 +154,9 @@
 
 
     <div class="options">
-        <button style="z-index: 100;" id="share">Share</button>
-        <button style="z-index: 100;" onclick="load()">Load</button>
+        <button style="z-index: 100;" id="share/load">Share/load</button>
+        <button style="z-index: 100;" id="hangButton">Share</button>
+        <button style="z-index: 100;" id="cancelButton">Cancel</button>
         <button style="z-index: 100;" onclick="openaudio()">Audio</button>
         <button style="z-index: 100;" onclick="opensettings()">Edit</button>
     </div>
@@ -147,7 +179,7 @@ firebase.initializeApp(firebaseConfig);
 const notebook = firebase.database().ref("gifts");
  
  
-const tree = document.getElementById("box"); // area to place song
+const tree = document.getElementById("savingarea"); // area to place song
 const hint = document.getElementById("hint"); // tells you click to place the song
 const hangButton = document.getElementById("hangButton"); //button to start to place a song
 const cancelButton = document.getElementById("cancelButton"); // cancels placing song
@@ -165,11 +197,13 @@ const readName = document.getElementById("readName"); // Pulls name
 const closeButton = document.getElementById("closeButton"); // pills name
  
 let placing = false;
+let tapX = 0;
+let tapY = 0;
  
  
-function showGift(gift) {
+function showGift(gift) { // displays gifts on trees
     const image = document.createElement("img");
-    image.src = gift.picture;
+    image.src = "assets/song.png";
     image.className = "gift";
     image.style.left = gift.x + "%";
     image.style.top = gift.y + "%";
@@ -185,7 +219,7 @@ function showGift(gift) {
 }
  
  
-notebook.on("child_added", function (snapshot) {
+notebook.on("child_added", function (snapshot) {  // triggers display of gifts
     showGift(snapshot.val());
 });
  
@@ -213,30 +247,29 @@ tree.addEventListener("click", function (event) {
     if (!placing) return;
  
     const box = tree.getBoundingClientRect();
-    R = Math.round((event.clientX - box.left) / box.width * 100);
+    tapX = Math.round((event.clientX - box.left) / box.width * 100);
     tapY = Math.round((event.clientY - box.top) / box.height * 100);
- 
+
     stopPlacing();
-    writeBox.showModal();
-});
- 
- 
-form.addEventListener("submit", function (event) {
     event.preventDefault();
-    const picture = form.querySelector("input[name='gift']:checked").value;
  
     notebook.push({
-        name: nameInput.value.trim(),
-        message: messageInput.value.trim(),
-        picture: picture,
         R: R.value,
         G: G.value,
         B: B.value,
+        x: tapX,
+        y: tapY,
     });
  
     messageInput.value = "";
-    writeBox.close();
+    //writeBox.showModal(); // needs deletion
 });
+ 
+ 
+//form.addEventListener("submit", function (event) {
+    
+    //writeBox.close();
+//});
     </script>
     <script>
         const settings = document.getElementById("settings");
