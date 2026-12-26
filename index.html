@@ -38,7 +38,6 @@
         left: 0;
         margin-left: 10px;
         margin-bottom: 10px;
-        visibility: hidden;
     }
     .audiostuff {
         position: fixed;
@@ -67,11 +66,17 @@
         gap: 5px;
         align-items: center;
     }
+    .options {
+        font-family: Comic Relief;
+        -webkit-text-stroke: 4px white;
+        paint-order: stroke fill;
+    }
     #savingarea {
         position: relative;
         width: fit-content;
         margin: 16px auto;
         display: grid;
+        visibility: hidden;
     }
     #savingareaImage {
         display: block;
@@ -81,6 +86,9 @@
     }
     #savingarea.placing {
         outline: 3px dashed gold;
+    }
+    #hint2 {
+        visibility: hidden;
     }
     .gift {
         aspect-ratio: 1;
@@ -103,14 +111,15 @@
     <canvas id="canvas" width="800" height="400"></canvas>
     <canvas id="canvas3" width="1" height="1"></canvas>
     
-    <p id="hint2">click a circle to load a song :D</p>
+    <p id="hint2">click a circle to load a preset :D</p>
+    <p id="hint" hidden>click anywhere on the box to share your preset!</p>
 
     <div id="savingarea">
         <img style="z-index: 100; grid-column: 1; grid-row: 1; " src="assets/bg.png">
     </div>
 
-    <p id="hint" hidden>click the box to share your preset!</p>
-
+    <button style="z-index: 100; font: inherit; background-color: white;" id="hangButton" hidden>Share</button>
+    <button style="z-index: 100; font: inherit; background-color: white;" id="cancelButton" hidden>Cancel</button>
 
     <div class="audiostuff" id="audiostuff">
         <div class="subsettings">
@@ -159,11 +168,9 @@
 
 
     <div class="options">
-        <button style="z-index: 100;" onclick="load()">Share/load</button>
-        <button style="z-index: 100;" id="hangButton">Share</button>
-        <button style="z-index: 100;" id="cancelButton">Cancel</button>
-        <button style="z-index: 100;" onclick="openaudio()">Audio</button>
-        <button style="z-index: 100;" onclick="opensettings()">Edit</button>
+        <button style="z-index: 100; font: inherit; background-color: white;" onclick="load()">Share/load</button>
+        <button style="z-index: 100; font: inherit; background-color: white;" onclick="openaudio()">Audio</button>
+        <button style="z-index: 100; font: inherit; background-color: white;" onclick="opensettings()">Edit</button>
     </div>
 
 
@@ -246,6 +253,7 @@ hangButton.addEventListener("click", function () {    // Start placing ---------
     placing = true;
     tree.classList.add("placing");
     hint.hidden = false;
+    hint2.hidden = true;
     hangButton.hidden = true;
     cancelButton.hidden = false;
 });
@@ -254,6 +262,7 @@ function stopPlacing() {     // stop placing --------------
     placing = false;
     tree.classList.remove("placing");
     hint.hidden = true;
+    hint2.hidden = false;
     hangButton.hidden = false;
     cancelButton.hidden = true;
 }
@@ -304,11 +313,14 @@ tree.addEventListener("click", function (event) {
         const settings = document.getElementById("settings");
         const audiostuff = document.getElementById("audiostuff");
         const savingarea = document.getElementById("savingarea");
+        const hint2 = document.getElementById("hint2");
+        const share = document.getElementById("hangButton");
+        const cancelshare = document.getElementById("cancelButton");
         function opensettings() {
-            if (settings.style.visibility === "visible") {
-                settings.style.visibility = "hidden"
-            } else {
+            if (settings.style.visibility === "hidden") {
                 settings.style.visibility = "visible"
+            } else {
+                settings.style.visibility = "hidden"
             };
         };
         function openaudio() {
@@ -319,10 +331,16 @@ tree.addEventListener("click", function (event) {
             };
         };
         function load() {
+            stopPlacing()
             if (savingarea.style.visibility === "visible") {
                 savingarea.style.visibility = "hidden"
+                hint2.style.visibility = "hidden"
+                share.style.visibility = "hidden"
+                cancelshare.style.visibility = "hidden"
             } else {
                 savingarea.style.visibility = "visible"
+                hint2.style.visibility = "visible"
+                share.style.visibility = "visible"
             };
         };
     </script>
