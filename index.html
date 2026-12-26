@@ -23,7 +23,7 @@
         -webkit-text-stroke: 4px white;
         paint-order: stroke fill;
         color:black;
-        background: rgb(125,125,125);
+        background: rgb(126,126,126);
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -83,9 +83,12 @@
         outline: 3px dashed gold;
     }
     .gift {
+        aspect-ratio: 1;
+        z-index: 100;
         position: absolute;
         width: 15%;
         transform: translate(-50%, -50%);
+        mask: url("assets/song.png") center / contain no-repeat;
     }
     .gift:hover {
         transform: translate(-50%, -50%) scale(1.2);
@@ -98,13 +101,15 @@
 <body>
     <canvas id="canvas2" width="800" height="400"></canvas>
     <canvas id="canvas" width="800" height="400"></canvas>
-    <canvas id="canvas3" width="100" height="100"></canvas>
+    <canvas id="canvas3" width="1" height="1"></canvas>
     
+    <p id="hint2">click a circle to load a song :D</p>
+
     <div id="savingarea">
-        <img style="z-index: 100; grid-column: 1; grid-row: 1;" src="assets/bg.png">
+        <img style="z-index: 100; grid-column: 1; grid-row: 1; " src="assets/bg.png">
     </div>
 
-    <p id="hint"  hidden>click the box to share your preset!</p>
+    <p id="hint" hidden>click the box to share your preset!</p>
 
 
     <div class="audiostuff" id="audiostuff">
@@ -154,7 +159,7 @@
 
 
     <div class="options">
-        <button style="z-index: 100;" id="share/load">Share/load</button>
+        <button style="z-index: 100;" onclick="load()">Share/load</button>
         <button style="z-index: 100;" id="hangButton">Share</button>
         <button style="z-index: 100;" id="cancelButton">Cancel</button>
         <button style="z-index: 100;" onclick="openaudio()">Audio</button>
@@ -202,17 +207,30 @@ let tapY = 0;
  
  
 function showGift(gift) { // displays gifts on trees
-    const image = document.createElement("img");
+    const image = document.createElement("div");
     image.src = "assets/song.png";
     image.className = "gift";
     image.style.left = gift.x + "%";
     image.style.top = gift.y + "%";
+    image.style.background = "rgb("+gift.r2+", "+gift.g2+", "+gift.b2+")";
  
     image.addEventListener("click", function () { // ADD CODE HERE TO LOAD THE GIFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        readGift.src = gift.picture;
-        readMessage.textContent = gift.message;
-        readName.textContent = "from " + gift.name;
-        readBox.showModal();
+        R.value = gift.r;
+        G.value = gift.g;
+        B.value = gift.b;
+        R2.value = gift.r2;
+        G2.value = gift.g2;
+        B2.value = gift.b2;
+        R3.value = gift.r3;
+        G3.value = gift.g3;
+        B3.value = gift.b3;
+        uv = gift.uv;
+        lv = gift.lv;
+        w = gift.w;
+        rainbowtoggle = gift.rainbow;
+        document.body.style.background = "rgb("+R2.value+", "+G2.value+", "+B2.value+")"
+        col= "rgb("+R.value+", "+G.value+", "+B.value+")";
+        col2 = "rgb("+R3.value+", "+G3.value+", "+B3.value+")";
     });
  
     tree.appendChild(image);
@@ -252,16 +270,27 @@ tree.addEventListener("click", function (event) {
 
     stopPlacing();
     event.preventDefault();
- 
+
+
     notebook.push({
-        R: R.value,
-        G: G.value,
-        B: B.value,
+        r: Number(R.value),
+        g: Number(G.value),
+        b: Number(B.value),
+        r2: Number(R2.value),
+        g2: Number(G2.value),
+        b2: Number(B2.value),
+        r3: Number(R3.value),
+        g3: Number(G3.value),
+        b3: Number(B3.value),
+        uv: uv,
+        lv: lv,
+        w: w,
+        rainbow: rainbowtoggle,
         x: tapX,
         y: tapY,
     });
  
-    messageInput.value = "";
+    //messageInput.value = "";
     //writeBox.showModal(); // needs deletion
 });
  
